@@ -1,16 +1,16 @@
-name: Build Android APK
+name: Build Barq APK
 
 on:
   push:
-    branches: ["**"]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
-  build:
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -24,7 +24,7 @@ jobs:
         with:
           channel: stable
 
-      - name: Ensure Gradle 9.5.0 wrapper
+      - name: Configure Gradle 9.5.0
         run: |
           mkdir -p android/gradle/wrapper
           cat << 'EOF' > android/gradle/wrapper/gradle-wrapper.properties
@@ -35,13 +35,13 @@ jobs:
           distributionUrl=https\://services.gradle.org/distributions/gradle-9.5.0-all.zip
           EOF
 
-      - name: Install dependencies
+      - name: Get Flutter dependencies
         run: flutter pub get
 
-      - name: Build release APK
+      - name: Build Release APK
         run: flutter build apk --release --android-skip-build-dependency-validation
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: barq-release-apk
