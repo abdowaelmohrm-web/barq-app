@@ -24,22 +24,30 @@ jobs:
         with:
           channel: stable
 
-      - name: Configure Gradle 9.5.0
+      - name: Configure Gradle and AGP versions
         run: |
+          # 1. ضبط إصدار Gradle إلى 8.7 (إصدار مستقر ومتوافق)
           mkdir -p android/gradle/wrapper
           cat << 'EOF' > android/gradle/wrapper/gradle-wrapper.properties
           distributionBase=GRADLE_USER_HOME
           distributionPath=wrapper/dists
           zipStoreBase=GRADLE_USER_HOME
           zipStorePath=wrapper/dists
-          distributionUrl=https\://services.gradle.org/distributions/gradle-9.5.0-all.zip
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-all.zip
           EOF
+
+          # 2. تحديث إصدار AGP و Kotlin في ملف settings.gradle
+          sed -i 's/id "com.android.application" version ".*"/id "com.android.application" version "8.4.1"/' android/settings.gradle
+          sed -i 's/id "org.jetbrains.kotlin.android" version ".*"/id "org.jetbrains.kotlin.android" version "1.9.22"/' android/settings.gradle
+
+          # 3. التأكد من تحديث classpath في build.gradle (إذا كان موجوداً)
+          sed -i "s/classpath 'com.android.tools.build:gradle:.*'/classpath 'com.android.tools.build:gradle:8.4.1'/" android/build.gradle
 
       - name: Get Flutter dependencies
         run: flutter pub get
 
       - name: Build Release APK
-        run: flutter build apk --release --android-skip-build-dependency-validation --stacktrace
+        run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
