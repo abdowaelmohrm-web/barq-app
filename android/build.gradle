@@ -1,54 +1,29 @@
-name: Build Barq APK
+buildscript {
+    ext.kotlin_version = '2.4.20'
+    repositories {
+        google()
+        mavenCentral()
+    }
 
-on:
-  push:
-    branches: ["main"]
-  workflow_dispatch:
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.1.1'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath 'com.google.gms:google-services:4.4.2'
+    }
+}
 
-jobs:
-  build-apk:
-    runs-on: ubuntu-latest
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+rootProject.buildDir = '../build'
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-
-      - name: Configure Gradle and AGP versions
-        run: |
-          # 1. ضبط إصدار Gradle إلى 8.7 (إصدار مستقر ومتوافق مع Flutter)
-          mkdir -p android/gradle/wrapper
-          echo "distributionBase=GRADLE_USER_HOME" > android/gradle/wrapper/gradle-wrapper.properties
-          echo "distributionPath=wrapper/dists" >> android/gradle/wrapper/gradle-wrapper.properties
-          echo "zipStoreBase=GRADLE_USER_HOME" >> android/gradle/wrapper/gradle-wrapper.properties
-          echo "zipStorePath=wrapper/dists" >> android/gradle/wrapper/gradle-wrapper.properties
-          echo "distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-all.zip" >> android/gradle/wrapper/gradle-wrapper.properties
-          
-          # 2. تحديث إصدار AGP و Kotlin تلقائياً لحل مشكلة ApplicationDefaultConfig
-          sed -i 's/id "com.android.application" version ".*"/id "com.android.application" version "8.4.1"/' android/settings.gradle
-          sed -i 's/id "org.jetbrains.kotlin.android" version ".*"/id "org.jetbrains.kotlin.android" version "1.9.22"/' android/settings.gradle
-
-          # 3. التأكد من تحديث classpath في build.gradle (إذا كان موجوداً)
-          sed -i "s/classpath 'com.android.tools.build:gradle:.*'/classpath 'com.android.tools.build:gradle:8.4.1'/" android/build.gradle
-
-      - name: Get Flutter dependencies
-        run: flutter pub get
-
-      - name: Build Release APK
-        run: flutter build apk --release
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: barq-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
