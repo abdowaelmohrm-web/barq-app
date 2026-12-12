@@ -24,17 +24,17 @@ jobs:
         with:
           channel: stable
 
-      # خطوة التنظيف الشامل لمنع تعارض الملفات المؤقتة
-      - name: Clean Gradle and Flutter caches
+      # 🚀 الخطوة السحرية: تنظيف الكاش لمنع خطأ generateLockfiles
+      - name: Clean Gradle Caches
         run: |
           flutter clean
-          rm -rf android/.gradle
           rm -rf ~/.gradle/caches
-
+          rm -rf ~/.gradle/wrapper
+          rm -rf android/.gradle
+          
       - name: Get Flutter dependencies
         run: flutter pub get
 
-      # البناء الآن سيكون نظيفاً
       - name: Build Release APK
         run: flutter build apk --release
 
