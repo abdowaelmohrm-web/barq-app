@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "153263126283",
+    "project_id": "barq-be4b0",
+    "storage_bucket": "barq-be4b0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:153263126283:android:bd59e888bc8f70ea3dd40e",
+        "android_client_info": {
+          "package_name": "com.barq.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBINgsy19oM8l9p7CpPdwxbwQFvt5_VJnA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
