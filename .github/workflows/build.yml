@@ -62,6 +62,7 @@ jobs:
           cp google-services.json android/app/google-services.json
           python3 patch_android.py
 
+      # تم تعديل هذه الخطوة لرفع الإصدار إلى 37
       - name: Fix old plugins compileSdk
         run: |
           mkdir -p ~/.gradle/init.d
@@ -71,7 +72,7 @@ jobs:
                   def ext = p.extensions.findByName('android')
                   if (ext != null && p.name != 'app') {
                       try {
-                          ext.compileSdkVersion(36)
+                          ext.compileSdkVersion(37)
                       } catch (Throwable t) {
                           println "compileSdk override skipped for ${p.name}: ${t.message}"
                       }
@@ -79,6 +80,13 @@ jobs:
               }
           }
           GRADLE
+
+      # خطوة إضافية لإنشاء رابط رمزي إذا لزم الأمر
+      - name: Create Android 37 Symlink
+        run: |
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -sfn android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
 
       - name: Build APK
         env:
