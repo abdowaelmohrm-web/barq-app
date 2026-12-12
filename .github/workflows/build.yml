@@ -62,15 +62,15 @@ jobs:
           cp google-services.json android/app/google-services.json
           python3 patch_android.py
 
-      # تم تعديل هذه الخطوة لرفع الإصدار إلى 37
-      - name: Fix old plugins compileSdk
+      # 1. إجبار جميع المشاريع (بما فيها app) على استخدام compileSdk 37
+      - name: Force compileSdk 37 for all modules
         run: |
           mkdir -p ~/.gradle/init.d
           cat > ~/.gradle/init.d/force-sdk.gradle << 'GRADLE'
           allprojects {
               afterEvaluate { p ->
                   def ext = p.extensions.findByName('android')
-                  if (ext != null && p.name != 'app') {
+                  if (ext != null) {
                       try {
                           ext.compileSdkVersion(37)
                       } catch (Throwable t) {
@@ -81,12 +81,19 @@ jobs:
           }
           GRADLE
 
-      # خطوة إضافية لإنشاء رابط رمزي إذا لزم الأمر
-      - name: Create Android 37 Symlink
+      # 2. التأكد من وجود منصة Android 37 والرابط الرمزي المطلوب
+      - name: Ensure Android 37 Platform
         run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            sdkmanager "platforms;android-37.0" || sdkmanager "platforms;android-37"
+          fi
           if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
             ln -sfn android-37.0 "$ANDROID_HOME/platforms/android-37"
           fi
+
+      # 3. تنظيف مؤقت لضمان عدم استخدام إعدادات قديمة
+      - name: Clean previous build
+        run: flutter clean
 
       - name: Build APK
         env:
