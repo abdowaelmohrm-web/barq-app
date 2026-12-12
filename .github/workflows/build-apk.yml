@@ -24,12 +24,17 @@ jobs:
         with:
           channel: stable
 
-      - name: Clean Flutter
-        run: flutter clean
+      # خطوة التنظيف الشامل لمنع تعارض الملفات المؤقتة
+      - name: Clean Gradle and Flutter caches
+        run: |
+          flutter clean
+          rm -rf android/.gradle
+          rm -rf ~/.gradle/caches
 
       - name: Get Flutter dependencies
         run: flutter pub get
 
+      # البناء الآن سيكون نظيفاً
       - name: Build Release APK
         run: flutter build apk --release
 
@@ -38,5 +43,3 @@ jobs:
         with:
           name: barq-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
-          dependency_overrides:
-  geolocator_android: 5.0.1
