@@ -38,3 +38,5 @@ jobs:
         with:
           name: barq-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          dependency_overrides:
+  geolocator_android: 5.0.1
